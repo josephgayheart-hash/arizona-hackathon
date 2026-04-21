@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hack Arizona · Vibe Coding · Canyon Deck</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #1E1813; font-family: Inter, system-ui, sans-serif; overflow: hidden; }
+
+    /* Presenter notes overlay */
+    .presenter {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147482500;
+      background: linear-gradient(to top, rgba(30,24,19,0.97), rgba(30,24,19,0.92));
+      color: #F4EBDD; padding: 18px 96px 18px 40px;
+      font-family: 'Fraunces', Georgia, serif; font-style: italic;
+      font-size: 20px; line-height: 1.45;
+      border-top: 1px solid rgba(200,83,43,0.45);
+      max-height: 32vh; overflow-y: auto;
+    }
+    .presenter .lbl {
+      font-family: 'JetBrains Mono', monospace; font-style: normal; font-size: 10px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: #C8532B;
+      margin-bottom: 6px; display: block;
+    }
+
+    /* Tweaks panel */
+    .tw-panel {
+      position: fixed; right: 16px; bottom: 68px; z-index: 2147483600;
+      background: rgba(30,24,19,0.97); color: #F4EBDD;
+      padding: 16px 18px; border-radius: 8px; width: 260px;
+      font-family: Inter, system-ui, sans-serif;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.55);
+      font-size: 13px;
+    }
+    .tw-panel h3 {
+      margin: 0 0 14px; font-family: 'Fraunces', Georgia, serif;
+      font-size: 22px; font-style: italic; font-weight: 500; color: #C8532B;
+    }
+    .tw-row { margin-bottom: 14px; }
+    .tw-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em;
+      color: rgba(244,235,221,0.55); margin-bottom: 6px; text-transform: uppercase;
+    }
+    .tw-toggle {
+      width: 100%; padding: 10px 12px; background: rgba(244,235,221,0.08);
+      border: 1px solid rgba(244,235,221,0.15); color: #F4EBDD; cursor: pointer;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em;
+      text-transform: uppercase; border-radius: 4px;
+    }
+    .tw-toggle[data-on] { background: #C8532B; border-color: #C8532B; color: #fff; }
+  </style>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="deck-stage.js"></script>
+</head>
+<body>
+  <deck-stage width="1920" height="1080" id="stage"></deck-stage>
+  <div id="tweaks-root"></div>
+
+  <script type="application/json" id="speaker-notes">
+  [
+    "Welcome them warmly — remember the room isn't all Wildcats. Mix of UArizona students, other schools, and community hackers. Greet the whole room. Note your role and that you'll be here all weekend.",
+    "Orient the room. Goal: every team leaves with Pro access by 8PM, a working URL by Sunday. Emphasize the rule — build what matters to YOU.",
+    "Walk the agenda fast — we have a lot to cover in 45 min. Point at the clock at the bottom of each card: these are real time budgets.",
+    "Define it out loud: software by conversation. You describe intent, the model writes code. Pause on 'Describe · Direct · Decide' — this is the whole loop.",
+    "Show the contrast physically: point at the code on the left, then the quote on the right. Call out that three weeks became an afternoon.",
+    "Tour Lovable. Two modes, three panes. Toggle Chat Mode live — note the preview goes dark, history stops. Chat Mode is FREE. Default Mode builds and costs one credit per message. Three panes: chat, live preview (with Visual Edit), and version history (every build is a git commit). Revert is free.",
+    "The loop: Describe, Plan, Generate, Preview, Refine. Click through the five steps. The hard-won lesson: spend most of your time in Plan (step 02, free) and Refine (step 05, also mostly free via Visual Edit). Amateurs live in Generate and burn credits.",
+    "Walk the stack. Hover each card as you speak. Emphasize: this is a REAL production stack — React, TypeScript, Tailwind, Supabase, two-way GitHub sync. They can take this to their IDE tomorrow.",
+    "Ten real apps, all vibe-coded. Tour the gallery left-to-right, top-to-bottom. Pick 2-3 to riff on — I love MealMuse (fridge-photo-to-recipe), Refetch (HN clone in 15 hours), and War Room Academy (teaches you to spot AI hallucinations). The point: you can do this in a weekend.",
+    "Click through the five parts of a great prompt. Pause on 'Style' — most teams skip this and regret it.",
+    "Live demo moment. Load the lazy prompt, watch it grade a D. Load the great one, watch it jump to A+. Let them laugh.",
+    "Pick a few cards, flip them live. The principle: plan before you prompt, show don't tell, revert often.",
+    "The water metaphor lands. Credits are finite — free tier is 5/day, Pro is 100/month, we share a pool. Six habits: Chat Mode is FREE, plan before you build, one focused change per prompt, revert don't repair, use Visual Edit for small tweaks, add a Knowledge file. Hit 'revert is free' and 'Chat Mode is free' hard.",
+    "Walk the 5 onboarding steps. Show the QR. Tell them: one form per team, use your Devpost team name exactly.",
+    "Quick intermission. Stretch. Hydrate. Workshop 02 starts fresh.",
+    "Big reveal: this is the challenge track. Vibe coding for student success. Build something that helps a student — any student, any campus.",
+    "8 problem spaces — frame as HIGH-LEVEL EXAMPLES. Not a menu. A map. Hover each tile as you read.",
+    "Reflection beat. 90 seconds, eyes closed. What on YOUR campus should just work and doesn't? Then open eyes and read the starter prompts aloud. Ask 2-3 volunteers to share one sentence.",
+    "Five questions every idea must survive. The third one — 'usable by Sunday' — is the killer. Repeat it twice.",
+    "The method: thin slice. Don't build a platform. Build ONE ritual, for ONE user, for ONE week.",
+    "Copy-paste starter. Tell them to actually copy this. Replace the angle brackets with their own stuff. Ship.",
+    "Close emotional. Read Sunday-you as a letter. Ship the LINK, not the list.",
+    "Where to find help. Red lanyards. Slack. Credit top-ups. Reassure.",
+    "The send-off. Read it loud. Point to the door. Build. Ship. Repeat.",
+    "Thank them. Tell them where you'll be. Exit to applause."
+  ]
+  </script>
+
+  <script type="text/babel" src="shared-data.jsx"></script>
+  <script type="text/babel" src="deck-canyon.jsx"></script>
+
+  <script type="text/babel">
+    const TWEAKS = /*EDITMODE-BEGIN*/{
+      "presenter": false
+    }/*EDITMODE-END*/;
+
+    function render() {
+      const stage = document.getElementById('stage');
+      stage.innerHTML = '';
+      CANYON_SLIDES.forEach((s, i) => {
+        const sec = document.createElement('section');
+        sec.setAttribute('data-label', String(i+1).padStart(2,'0') + ' ' + s.key);
+        stage.appendChild(sec);
+        const Slide = s.node;
+        ReactDOM.createRoot(sec).render(
+          <div style={{ width: '100%', height: '100%' }}>
+            <style>{`@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');`}</style>
+            <Slide />
+          </div>
+        );
+      });
+      renderTweaksPanel();
+      renderPresenterNotes();
+    }
+
+    function TweaksPanel({ visible }) {
+      if (!visible) return null;
+      const update = (patch) => {
+        Object.assign(TWEAKS, patch);
+        try { window.parent.postMessage({ type: '__edit_mode_set_keys', edits: patch }, '*'); } catch(e){}
+        render();
+      };
+      return (
+        <div className="tw-panel">
+          <h3>Tweaks</h3>
+          <div className="tw-row">
+            <div className="tw-label">Presenter</div>
+            <button className="tw-toggle" data-on={TWEAKS.presenter ? '' : undefined}
+              onClick={() => update({ presenter: !TWEAKS.presenter })}>
+              {TWEAKS.presenter ? '✓ Presenter Mode ON' : 'Presenter Mode'}
+            </button>
+          </div>
+          <div style={{ fontFamily:'JetBrains Mono, monospace', fontSize:10, opacity:0.5, lineHeight:1.6, marginTop:4 }}>
+            ← / → to navigate<br/>
+            R to reset · 0-9 to jump
+          </div>
+        </div>
+      );
+    }
+
+    function renderTweaksPanel() {
+      if (!window.__tweaksRoot) {
+        window.__tweaksRoot = ReactDOM.createRoot(document.getElementById('tweaks-root'));
+      }
+      window.__tweaksRoot.render(<TweaksPanel visible={!!window.__tweaksVisible} />);
+    }
+
+    let notesEl = null;
+    let currentSlide = 0;
+    function renderPresenterNotes() {
+      if (!TWEAKS.presenter) {
+        if (notesEl && notesEl.parentNode) notesEl.parentNode.removeChild(notesEl);
+        notesEl = null; return;
+      }
+      if (!notesEl) {
+        notesEl = document.createElement('div');
+        notesEl.className = 'presenter';
+        document.body.appendChild(notesEl);
+      }
+      const notes = JSON.parse(document.getElementById('speaker-notes').textContent);
+      const key = CANYON_SLIDES[currentSlide]?.key || '';
+      notesEl.innerHTML = `
+        <span class="lbl">SPEAKER · Slide ${String(currentSlide+1).padStart(2,'0')} · ${key.toUpperCase()}</span>
+        ${notes[currentSlide] || '(no notes)'}
+      `;
+    }
+
+    document.getElementById('stage').addEventListener('slidechange', (e) => {
+      currentSlide = e.detail.index;
+      renderPresenterNotes();
+    });
+
+    window.addEventListener('message', (e) => {
+      if (!e.data || typeof e.data !== 'object') return;
+      if (e.data.type === '__activate_edit_mode') {
+        window.__tweaksVisible = true; renderTweaksPanel();
+      } else if (e.data.type === '__deactivate_edit_mode') {
+        window.__tweaksVisible = false; renderTweaksPanel();
+      }
+    });
+
+    function boot() {
+      if (typeof window.CANYON_SLIDES === 'undefined') { setTimeout(boot, 40); return; }
+      render();
+      try { window.parent.postMessage({ type: '__edit_mode_available' }, '*'); } catch(e){}
+    }
+    boot();
+  </script>
+</body>
+</html>

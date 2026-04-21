@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hack Arizona · Vibe Coding · Mesa Deck</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #000; font-family: Archivo, system-ui, sans-serif; overflow: hidden; }
+
+    /* Tweaks panel */
+    .tw-panel {
+      position: fixed; right: 16px; bottom: 68px; z-index: 2147483600;
+      background: rgba(18,16,14,0.96); color: #F6E9D0;
+      padding: 16px 18px; border-radius: 10px; width: 260px;
+      font-family: Archivo, system-ui, sans-serif;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+      font-size: 13px;
+    }
+    .tw-panel h3 {
+      margin: 0 0 14px; font-family: 'Archivo Black', sans-serif;
+      font-size: 16px; letter-spacing: -0.02em; color: #F2A23D;
+    }
+    .tw-row { margin-bottom: 14px; }
+    .tw-label {
+      font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em;
+      color: rgba(246,233,208,0.55); margin-bottom: 6px; text-transform: uppercase;
+    }
+    .tw-swatches { display: flex; gap: 6px; }
+    .tw-swatch {
+      flex: 1; height: 32px; border: none; cursor: pointer; position: relative;
+      border-radius: 4px;
+    }
+    .tw-swatch[data-active]::after {
+      content: ''; position: absolute; inset: 2px; border: 2px solid #F6E9D0; border-radius: 3px;
+    }
+    .tw-slider {
+      width: 100%; -webkit-appearance: none; appearance: none;
+      height: 4px; background: rgba(246,233,208,0.2); border-radius: 2px; outline: none;
+    }
+    .tw-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px; background: #F2A23D;
+      border-radius: 8px; cursor: pointer;
+    }
+    .tw-slider::-moz-range-thumb {
+      width: 16px; height: 16px; background: #F2A23D; border: none;
+      border-radius: 8px; cursor: pointer;
+    }
+    .tw-toggle {
+      width: 100%; padding: 10px 12px; background: rgba(246,233,208,0.08);
+      border: 1px solid rgba(246,233,208,0.15); color: #F6E9D0; cursor: pointer;
+      font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em;
+      text-transform: uppercase; border-radius: 4px;
+    }
+    .tw-toggle[data-on] { background: #D13B1C; border-color: #D13B1C; color: #fff; }
+
+    /* Presenter notes overlay */
+    .presenter {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147482500;
+      background: linear-gradient(to top, rgba(18,16,14,0.96), rgba(18,16,14,0.9));
+      color: #F6E9D0; padding: 18px 96px 18px 40px;
+      font-family: 'Instrument Serif', Georgia, serif; font-style: italic;
+      font-size: 20px; line-height: 1.45;
+      border-top: 1px solid rgba(242,162,61,0.35);
+      max-height: 32vh; overflow-y: auto;
+    }
+    .presenter .lbl {
+      font-family: 'DM Mono', monospace; font-style: normal; font-size: 10px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: #F2A23D;
+      margin-bottom: 6px; display: block;
+    }
+  </style>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="deck-stage.js"></script>
+</head>
+<body>
+  <deck-stage width="1920" height="1080" id="stage"></deck-stage>
+
+  <div id="tweaks-root"></div>
+
+  <script type="application/json" id="speaker-notes">
+  [
+    "Welcome them warmly — remember the room isn't all Wildcats. Mix of UArizona students, other schools, and community hackers. Greet the whole room. Note your role and that you'll be here all weekend.",
+    "Orient the room. Goal: every team leaves with Pro access by 8PM, a working URL by Sunday. Emphasize the rule — build what matters to YOU.",
+    "Walk the agenda fast — we have a lot to cover in 45 min. Point at the clock at the bottom of each card: these are real time budgets.",
+    "The DEFINITION slide. Vibe coding is: building software by describing what you want, in plain English, while a capable model writes and iterates on the code. It is NOT 'type one sentence, get an app.' You still decide what's good. Andrej Karpathy coined the term in 2025 — he called it 'fully giving in to the vibes' and letting the model drive.",
+    "The LOOP slide. Describe · Direct · Decide — that's the whole motion. You describe the feeling, the flow, the function. The model writes the code. You review, redirect, refine.",
+    "Show the contrast physically: point at the code on the left, then the quote on the right. Call out that three weeks became an afternoon.",
+    "Tour Lovable. Chat on the left, live preview center, version history on the right. Now TOGGLE between CHAT MODE (free — used for planning) and DEFAULT MODE (each message costs a build credit). This is the single most important distinction in this workshop. EVERY version is kept. Revert is free.",
+    "HOW IT WORKS — the six-step loop. Describe → Plan (Chat Mode, free) → Generate (Default Mode, 1 credit) → Preview → Refine or Revert. The dark card in the middle is the only step that costs. Everything around it is free to run as many times as you want.",
+    "MY PROJECTS — proof. campusvoice.ai (student feedback), shiftgrid.io (scheduling), bracketvibes.com (March Madness brackets). All three: zero traditional dev cycle, all vibe-coded. Brief story on each one: what pain, what the thin slice was, how long the first ship took.",
+    "Walk the stack. Hover each card as you speak. Emphasize: they get a REAL database and REAL auth — not a sandbox.",
+    "Ten real apps, all vibe-coded. Tour the gallery left-to-right, top-to-bottom. Pick 2-3 to riff on — I love MealMuse (fridge-photo-to-recipe), Refetch (HN clone in 15 hours), and War Room Academy (teaches you to spot AI hallucinations). The point: you can do this in a weekend.",
+    "Click through the five parts of a great prompt. Pause on 'Style' — most teams skip this and regret it.",
+    "Live demo moment. Load the lazy prompt, watch it grade a D. Load the great one, watch it jump to A+. Let them laugh.",
+    "Pick a few cards, flip them live. The principle: plan before you prompt, show don't tell, revert often.",
+    "The water metaphor lands. Credits are finite. Five habits that save the pool. Hit 'revert is free' hard.",
+    "Walk the 5 onboarding steps. Show the QR. Tell them: one form per team, use your Devpost team name exactly.",
+    "Quick intermission. Stretch. Hydrate. Workshop 02 starts fresh.",
+    "Big reveal: this is the challenge track. Vibe coding for student success. Build something that helps a student — any student, any campus.",
+    "8 problem spaces — frame as HIGH-LEVEL EXAMPLES. Not a menu. A map. Hover each tile as you read.",
+    "Reflection beat. 90 seconds, eyes closed. What on YOUR campus should just work and doesn't? Then open eyes and read the starter prompts aloud. Ask 2-3 volunteers to share one sentence.",
+    "Toolkit tour. These are the sidecars — Lovable is the engine but these save credits and give you a point of view. Name each one, wave at it, move on. Pause on Cosmos (Pinterest alt) and Ideogram (negative prompts).",
+    "The six-step loop — a bit I'm stealing from a builder I admire. Walk it left to right. Hit step 01 hard: UGLY first. Google AI Studio, zero prompt craft. The people who skip ahead spend all weekend prompt-fixing.",
+    "Pull a seed live. Ask the room: does anyone recognize this pain? Pull again. Pull again. Build momentum.",
+    "Five questions every idea must survive. The third one — 'usable by Sunday' — is the killer. Repeat it twice.",
+    "The method: thin slice. Don't build a platform. Build ONE ritual, for ONE user, for ONE week.",
+    "Copy-paste starter. Tell them to actually copy this. Replace the angle brackets with their own stuff. Ship.",
+    "Close emotional. Read Sunday-you as a letter. Ship the LINK, not the list.",
+    "Where to find help. Red lanyards. Slack. Credit top-ups. Reassure.",
+    "The send-off. Read it loud. Point to the door. Build. Ship. Repeat.",
+    "Thank them. Tell them where you'll be. Exit to applause."
+  ]
+  </script>
+
+  <script type="text/babel" src="shared-data.jsx"></script>
+  <script type="text/babel" src="deck-mesa.jsx"></script>
+
+  <script type="text/babel">
+    // Tweaks
+    const TWEAKS = /*EDITMODE-BEGIN*/{
+      "theme": "sunset",
+      "presenter": false,
+      "fontScale": 1
+    }/*EDITMODE-END*/;
+
+    const THEMES = {
+      sunset:  { cream:'#F6E9D0', paper:'#FBF5E7', ink:'#12100E', red:'#D13B1C', rust:'#A52A10', sun:'#F2A23D', cactus:'#3A5A3E', night:'#0E1A2B', dust:'#8C7A5E' },
+      dusk:    { cream:'#EFE6DC', paper:'#F5EEE4', ink:'#12100E', red:'#8B3A62', rust:'#5E2847', sun:'#E89B6B', cactus:'#3E5A5C', night:'#1A1A2E', dust:'#8C7E70' },
+      saguaro: { cream:'#F2EFE3', paper:'#FAF8EE', ink:'#0E1410', red:'#B0502A', rust:'#7A3418', sun:'#D9B04B', cactus:'#2D4E2F', night:'#1A2420', dust:'#7E846E' },
+    };
+
+    // Apply theme by mutating the MESA global (read by deck-mesa components).
+    function applyTheme(name) {
+      const t = THEMES[name] || THEMES.sunset;
+      Object.assign(window.MESA, t);
+    }
+
+    function render() {
+      applyTheme(TWEAKS.theme);
+
+      // 1. Render the 24 slides as <section>s into <deck-stage>.
+      const stage = document.getElementById('stage');
+      // Apply font scale globally
+      stage.style.fontSize = (TWEAKS.fontScale * 16) + 'px';
+      document.documentElement.style.setProperty('--deck-font-scale', TWEAKS.fontScale);
+
+      // Clear
+      stage.innerHTML = '';
+      // Create sections for each slide
+      MESA_SLIDES.forEach((s, i) => {
+        const sec = document.createElement('section');
+        sec.setAttribute('data-label', String(i+1).padStart(2,'0') + ' ' + s.key);
+        sec.style.fontSize = (TWEAKS.fontScale * 16) + 'px';
+        stage.appendChild(sec);
+        const Slide = s.node;
+        ReactDOM.createRoot(sec).render(
+          <div style={{ width: '100%', height: '100%' }}>
+            <style>{`@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Black&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap');`}</style>
+            <Slide />
+          </div>
+        );
+      });
+
+      // 2. Render the Tweaks panel (toggled externally)
+      renderTweaksPanel();
+
+      // 3. Presenter notes overlay
+      renderPresenterNotes();
+    }
+
+    // ── Tweaks panel ────────────────────────────────────────────────────
+    function TweaksPanel({ visible }) {
+      const [, forceUpdate] = React.useReducer(x => x+1, 0);
+      if (!visible) return null;
+
+      const update = (patch) => {
+        Object.assign(TWEAKS, patch);
+        try {
+          window.parent.postMessage({ type: '__edit_mode_set_keys', edits: patch }, '*');
+        } catch(e){}
+        // Re-render everything
+        render();
+      };
+
+      return (
+        <div className="tw-panel">
+          <h3>TWEAKS</h3>
+
+          <div className="tw-row">
+            <div className="tw-label">Theme</div>
+            <div className="tw-swatches">
+              {Object.keys(THEMES).map(k => (
+                <button key={k} className="tw-swatch"
+                  data-active={TWEAKS.theme === k ? '' : undefined}
+                  style={{ background: `linear-gradient(135deg, ${THEMES[k].red} 0%, ${THEMES[k].sun} 100%)` }}
+                  onClick={() => update({ theme: k })}
+                  title={k} />
+              ))}
+            </div>
+            <div style={{ display:'flex', justifyContent:'space-between', fontFamily:'DM Mono, monospace', fontSize:10, opacity:0.6, marginTop:6 }}>
+              <span>Sunset</span><span>Dusk</span><span>Saguaro</span>
+            </div>
+          </div>
+
+          <div className="tw-row">
+            <div className="tw-label">Font scale · {Math.round(TWEAKS.fontScale*100)}%</div>
+            <input type="range" min="0.85" max="1.25" step="0.05" value={TWEAKS.fontScale}
+              className="tw-slider"
+              onChange={e => update({ fontScale: parseFloat(e.target.value) })} />
+          </div>
+
+          <div className="tw-row">
+            <button className="tw-toggle" data-on={TWEAKS.presenter ? '' : undefined}
+              onClick={() => update({ presenter: !TWEAKS.presenter })}>
+              {TWEAKS.presenter ? '✓ Presenter Mode ON' : 'Presenter Mode'}
+            </button>
+          </div>
+
+          <div style={{ fontFamily:'DM Mono, monospace', fontSize:10, opacity:0.5, lineHeight:1.5, marginTop:4 }}>
+            ← / → to navigate<br/>
+            R to reset · 0-9 to jump
+          </div>
+        </div>
+      );
+    }
+
+    function renderTweaksPanel() {
+      if (!window.__tweaksRoot) {
+        window.__tweaksRoot = ReactDOM.createRoot(document.getElementById('tweaks-root'));
+      }
+      window.__tweaksRoot.render(<TweaksPanel visible={!!window.__tweaksVisible} />);
+    }
+
+    // ── Presenter notes ─────────────────────────────────────────────────
+    let notesRoot = null;
+    let notesEl = null;
+    let currentSlide = 0;
+
+    function renderPresenterNotes() {
+      if (!TWEAKS.presenter) {
+        if (notesEl && notesEl.parentNode) notesEl.parentNode.removeChild(notesEl);
+        notesEl = null;
+        return;
+      }
+      if (!notesEl) {
+        notesEl = document.createElement('div');
+        notesEl.className = 'presenter';
+        document.body.appendChild(notesEl);
+      }
+      const notes = JSON.parse(document.getElementById('speaker-notes').textContent);
+      const lbl = MESA_SLIDES[currentSlide]?.key || '';
+      notesEl.innerHTML = `
+        <span class="lbl">SPEAKER · Slide ${String(currentSlide+1).padStart(2,'0')} · ${lbl.toUpperCase()}</span>
+        ${notes[currentSlide] || ''}
+      `;
+    }
+
+    // Listen to slide changes
+    document.getElementById('stage').addEventListener('slidechange', (e) => {
+      currentSlide = e.detail.index;
+      renderPresenterNotes();
+    });
+
+    // ── Edit mode plumbing ──────────────────────────────────────────────
+    window.addEventListener('message', (e) => {
+      if (!e.data || typeof e.data !== 'object') return;
+      if (e.data.type === '__activate_edit_mode') {
+        window.__tweaksVisible = true;
+        renderTweaksPanel();
+      } else if (e.data.type === '__deactivate_edit_mode') {
+        window.__tweaksVisible = false;
+        renderTweaksPanel();
+      }
+    });
+
+    // Wait for scripts then render; retry briefly in case Babel is still compiling
+    function boot() {
+      if (typeof window.MESA_SLIDES === 'undefined' || typeof window.MESA === 'undefined') {
+        setTimeout(boot, 40); return;
+      }
+      render();
+      try { window.parent.postMessage({ type: '__edit_mode_available' }, '*'); } catch(e){}
+    }
+    boot();
+  </script>
+</body>
+</html>
